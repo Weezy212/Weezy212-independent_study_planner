@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"> <!-- page langage is english -->
+<head> <!-- not seen on page, metadata -->
+  <meta charset="UTF-8" /> <!-- charecter encoding -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- website adjusts to different screen sizes -->
+  <title>School Planner</title> <!-- browser tab title -->
+  <link rel="stylesheet" href="style.css" /> <!-- links to CSS file -->
+</head>
+<body> <!-- visible on page -->
+  <h1>My School Planner</h1> <!-- heading -->
+  <!-- to-do list -->
+  <div id="todo-app">
+    <h2>To-Do List</h2>
+
+    <!-- input box and Add button -->
+     <input type="text" id="task-input" placeholder="Enter and new task" /> <!-- where tasks are typed -->
+     <button id="add-task">Add Task</button> <!-- adds taks -->
+
+    <!-- where the tasks will appear-->
+     <ul id="task-list"></ul>  <!-- holds taks list -->
+  </div>
+
+  <script src="script.js"></script> <!-- connects to JavaScript file -->
+</body>
+</html>
