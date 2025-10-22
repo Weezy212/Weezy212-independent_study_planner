@@ -1,109 +1,110 @@
-// Get page elements
-const taskInput = document.getElementById("task-input");
-const addTaskButton = document.getElementById("add-task");
-const taskList = document.getElementById("task-list");
+// wait for HTML page to fully load before running script 
+document.addEventListener("DOMContentLoaded", () => {
+ 
+  // retrieve weekly tasks from local storage, or start with empty object if none exists 
+  let weeklyTasks = JSON.parse(localStorage.getItem("weeklyTasks")) || {};
 
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-let selectedTaskIndex = null; // tracks which task is selected
+  // loop through all elements with class "day" 
+  document.querySelectorAll(".day").forEach(dayBlock => {
 
-renderTasks();
+    const dayName = dayBlock.dataset.day; // get day name from faya attribute 
+   
+    // grab input box, add button, and task list fro given day 
+    const input = dayBlock.querySelector(".task-input");
+    const addBtn = dayBlock.querySelector(".add-task");
+    const list = dayBlock.querySelector(".task-list");
 
-// --- ADD TASK (button or Enter) ---
-addTaskButton.addEventListener("click", addTask);
-taskInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") addTask();
+    // if day doesn't alredy have stored tasks, create empty array
+    if (!weeklyTasks[dayName]) weeklyTasks[dayName] = [];
+
+    // render tasks on page for this day
+    renderTasks(dayName, list);
+
+    // add a task when "add" button is clicked
+    addBtn.addEventListener("click", () => {
+      addTask(dayName, input, list);
+    });
+
+    // add a task when "enter" is pressed in input box
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter") addTask(dayName, input, list);
+    });
+  });
+
+  // function to add a task for a specific day
+  function addTask(day, input, list) {
+
+    const text = input.value.trim(); // get the text from the input box and remove extra spaces
+    if (text === "") return; // ignore empty inputs
+
+    // grab time input in same row 
+    const timeInput = input.parentElement.querySelector(".task-time");
+    const time = timeInput.value || ""; // empty string if no time set
+   
+    weeklyTasks[day].push({ text, completed: false, time }); // add a new task object to the task array for this day
+    input.value = ""; // clear the input box
+    timeInput.value = ""; // clear time input
+    saveTasks(); // save updated tasks to localStorage
+    renderTasks(day, list); // re-render the list of tasks for this day
+  }
+
+  // function to render all the tasks for a specific day 
+  function renderTasks(day, list) {
+
+    list.innerHTML = ""; // clear previous tasks
+
+    // sort tasks by time 
+    weeklyTasks[day].sort((a, b) => a.time.localeCompare(b.time));
+
+
+    weeklyTasks[day].forEach((task, i) => {
+      
+      // create a row for each task
+      const row = document.createElement("div");
+      row.className = "task-row";
+
+
+      // create a checkbox input for marking task as completed
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox"; // set type to checkbox
+      checkbox.checked = task.completed; // set its state based on task.completed
+      checkbox.className = "task-checkbox"; // add CSS styling
+      
+      // when checkbox is clicked, update task.completed 
+      checkbox.addEventListener("change", () => {
+        weeklyTasks[day][i].completed = checkbox.checked;
+        saveTasks(); // save changes 
+        renderTasks(day, list); // re-render to update styling (line through) 
+      });
+
+      // create a span element to display the task text 
+      const span = document.createElement("span");
+      span.textContent = task.text; // set the text of the task
+      if (task.completed) span.classList.add("completed"); // add a line through when completed
+
+      // create a delete button
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "Delete"; // button label
+      delBtn.className = "delete-btn"; // CSS for styling 
+      delBtn.addEventListener("click", () => {
+        weeklyTasks[day].splice(i, 1); // removes from array
+        saveTasks(); // save updated tasks
+        renderTasks(day, list); // re-render the task list 
+      });
+
+      // add a checkbox, text, and delete button to list item 
+      row.appendChild(checkbox);
+      row.appendChild(span);
+      row.appendChild(delBtn);
+
+      // add row items to list
+      list.appendChild(row);
+    });
+  }
+
+  //function to save all tasks to localStorage
+  function saveTasks() {
+    localStorage.setItem("weeklyTasks", JSON.stringify(weeklyTasks));
+    // JSON.stringify converts the object to a string for storage
+  }
 });
-
-function addTask() {
-  const taskText = taskInput.value.trim();
-  if (taskText === "") return;
-
-  tasks.push({ text: taskText, completed: false });
-  taskInput.value = "";
-  saveTasks();
-  renderTasks();
-}
-
-// --- RENDER TASKS ---
-function renderTasks() {
-  taskList.innerHTML = "";
-
-  tasks.forEach((task, index) => {
-    const li = document.createElement("li");
-
-    // Checkbox
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = task.completed;
-    checkbox.className = "task-checkbox";
-
-    checkbox.addEventListener("change", (e) => {
-      tasks[index].completed = e.target.checked;
-      saveTasks();
-      renderTasks();
-    });
-
-    // Task text
-    const span = document.createElement("span");
-    span.textContent = task.text;
-    span.className = "task-text";
-    if (task.completed) span.classList.add("completed");
-
-    // Select/highlight when clicked
-    span.addEventListener("click", () => {
-      selectedTaskIndex = index;
-      updateSelection();
-    });
-
-    // Delete button
-    const deleteBtn = document.createElement("button");
-    deleteBtn.textContent = "Delete";
-    deleteBtn.className = "delete-btn";
-    deleteBtn.addEventListener("click", (event) => {
-      event.stopPropagation(); // don't select the task when deleting
-      tasks.splice(index, 1);
-      // If we removed the selected item, clear selection or adjust it
-      if (selectedTaskIndex === index) selectedTaskIndex = null;
-      else if (selectedTaskIndex > index) selectedTaskIndex--;
-      saveTasks();
-      renderTasks();
-    });
-
-    li.appendChild(checkbox);
-    li.appendChild(span);
-    li.appendChild(deleteBtn);
-    taskList.appendChild(li);
-  });
-
-  updateSelection(); // ensure visual selection state stays correct after re-render
-}
-
-// --- DELETE SELECTED TASK ON DELETE OR BACKSPACE ---
-document.addEventListener("keydown", (event) => {
-    // Only trigger if a task is selected AND we're not typing in the input box
-    if (
-      (event.key === "Delete" || event.key === "Backspace") &&
-      selectedTaskIndex !== null &&
-      document.activeElement !== taskInput
-    ) {
-      event.preventDefault(); // stops browser from doing its default delete
-      tasks.splice(selectedTaskIndex, 1);
-      selectedTaskIndex = null;
-      saveTasks();
-      renderTasks();
-    }
-  });
-
-// --- UPDATE VISUAL SELECTION ---
-function updateSelection() {
-  const allSpans = document.querySelectorAll(".task-text");
-  allSpans.forEach((el, i) => {
-    if (i === selectedTaskIndex) el.classList.add("selected");
-    else el.classList.remove("selected");
-  });
-}
-
-// --- SAVE TO LOCAL STORAGE ---
-function saveTasks() {
-  localStorage.setItem("tasks", JSON.stringify(tasks));
-}

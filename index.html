@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"> <!-- page langage is english -->
+<html lang="en"> <!-- page language is english -->
 <head> <!-- not seen on page, metadata -->
   <meta charset="UTF-8" /> <!-- charecter encoding -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <!-- website adjusts to different screen sizes -->
@@ -7,21 +7,84 @@
   <link rel="stylesheet" href="style.css" /> <!-- links to CSS file -->
 </head>
 <body> <!-- visible on page -->
-  <h1>My School Planner</h1> <!-- heading -->
+  <h1>My Weekly Planner</h1> <!-- heading -->
+ 
   <!-- to-do list -->
-  <div id="todo-app">
-    <h2>To-Do List</h2>
+  <div id="week-container">
 
-    <!-- input box and Add button -->
-     <input type="text" id="task-input" placeholder="Enter and new task" /> <!-- where tasks are typed -->
-     <button id="add-task">Add Task</button> <!-- adds taks -->
+    <!-- repeat for each day -->
+     <div class="day" data-day="Monday">
+      <h2>Monday</h2>
+      <div class="input-row">
+        <input type="time" class="task-time"/> <!-- add time for task -->
+        <input type="text" class="task-input" placeholder="Add a task..."/>
+        <button class="add-task">Add</button>
+      </div>
+      <div class="task-list"></div>
+     </div>
 
-    <!-- where the tasks will appear-->
-     <ul id="task-list"></ul>  <!-- holds taks list -->
+     <div class="day" data-day="Tuesday">
+      <h2>Tuesday</h2>
+      <div class="input-row">
+        <input type="time" class="task-time"/>
+        <input type="text" class="task-input" placeholder="Add a task..."/>
+        <button class="add-task">Add</button>
+      </div>
+      <div class="task-list"></div>
+     </div>
+
+     <div class="day" data-day="Wednesday">
+      <h2>Wednesday</h2>
+      <div class="input-row">
+        <input type="time" class="task-time"/>
+        <input type="text" class="task-input" placeholder="Add a task..."/>
+        <button class="add-task">Add</button>
+      </div>
+      <div class="task-list"></div>
+     </div>
+
+     <div class="day" data-day="Thursday">
+      <h2>Thursday</h2>
+      <div class="input-row">
+        <input type="time" class="task-time"/>
+        <input type="text" class="task-input" placeholder="Add a task..."/>
+        <button class="add-task">Add</button>
+      </div>
+      <div class="task-list"></div>
+     </div>
+
+     <div class="day" data-day="Friday">
+      <h2>Friday</h2>
+      <div class="input-row">
+        <input type="time" class="task-time"/>
+        <input type="text" class="task-input" placeholder="Add a task..."/>
+        <button class="add-task">Add</button>
+      </div>
+      <div class="task-list"></div>
+     </div>
+
+     <div class="day" data-day="Saturday">
+      <h2>Saturday</h2>
+      <div class="input-row">
+        <input type="time" class="task-time"/>
+        <input type="text" class="task-input" placeholder="Add a task..."/>
+        <button class="add-task">Add</button>
+      </div>
+      <div class="task-list"></div>
+     </div>
+
+     <div class="day" data-day="Sunday">
+      <h2>Sunday</h2>
+      <div class="input-row">
+        <input type="time" class="task-time"/>
+        <input type="text" class="task-input" placeholder="Add a task..."/>
+        <button class="add-task">Add</button>
+      </div>
+      <div class="task-list"></div>
+     </div>
   </div>
 
   <script src="script.js"></script> <!-- connects to JavaScript file -->
 </body>
 </html>
 
-<!-- This is a test edit --> 
